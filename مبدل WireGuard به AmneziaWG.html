@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مبدل WireGuard به AmneziaWG | @vpnclientpro3</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Persian Font: Vazirmatn & Monospace Font: JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Vazirmatn:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#070b14',
+                            card: '#0d1526',
+                            border: '#1e2f4f',
+                            cyan: '#00f0ff',
+                            emerald: '#10b981',
+                            purple: '#8b5cf6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+                linear-gradient(rgba(30, 47, 79, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 47, 79, 0.15) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Rotating circular animations for the logo */
+        @keyframes spin-slow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spin-reverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 25px rgba(0, 240, 255, 0.25), inset 0 0 20px rgba(0, 240, 255, 0.15); }
+            50% { box-shadow: 0 0 45px rgba(139, 92, 246, 0.4), inset 0 0 25px rgba(0, 240, 255, 0.3); }
+        }
+
+        .ring-spin-slow {
+            animation: spin-slow 18s linear infinite;
+        }
+
+        .ring-spin-reverse {
+            animation: spin-reverse 12s linear infinite;
+        }
+
+        .logo-spin {
+            animation: spin-slow 24s linear infinite;
+        }
+
+        .logo-core-glow {
+            animation: pulse-glow 4s ease-in-out infinite;
+        }
+
+        /* Glassmorphism cards */
+        .cyber-card {
+            background: rgba(13, 21, 38, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 47, 79, 0.9);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e2f4f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+
+        /* Toast notification transition */
+        #toast {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between">
+
+    <!-- Sticky Top Header with Telegram Channel Branding -->
+    <header class="sticky top-0 z-40 w-full border-b border-cyber-border/80 bg-[#070b14]/90 backdrop-blur-md">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="relative flex h-3 w-3">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyber-cyan opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-cyber-cyan"></span>
+                </span>
+                <span class="text-sm font-semibold text-slate-200 hidden sm:inline">مبدل هوشمند AmneziaWG</span>
+                <span class="text-sm font-semibold text-slate-200 sm:hidden">AmneziaWG</span>
+            </div>
+
+            <a href="https://t.me/vpnclientpro3" target="_blank" rel="noopener noreferrer" 
+               class="group flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-l from-cyan-500/20 to-purple-500/20 border border-cyan-400/40 hover:border-cyan-300 transition-all duration-300 shadow-[0_0_15px_rgba(0,240,255,0.15)] hover:shadow-[0_0_20px_rgba(0,240,255,0.35)]">
+                <!-- Telegram Icon -->
+                <svg class="w-4 h-4 text-cyber-cyan group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                </svg>
+                <span class="font-mono text-sm font-semibold text-white tracking-wide" dir="ltr">@vpnclientpro3</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 sm:py-12">
+        
+        <!-- Hero Section with Rotating Circular WireGuard / AmneziaWG Logo -->
+        <section class="flex flex-col items-center text-center mb-10">
+            <div class="relative w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center mb-6">
+                <!-- Outer Counter-Rotating Dashed Ring -->
+                <svg class="absolute inset-0 w-full h-full ring-spin-reverse text-purple-500/50" viewBox="0 0 180 180">
+                    <circle cx="90" cy="90" r="85" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="10 8 4 8" />
+                </svg>
+                <!-- Middle Rotating Tech Ring -->
+                <svg class="absolute inset-2 w-[calc(100%-16px)] h-[calc(100%-16px)] ring-spin-slow text-cyber-cyan/70" viewBox="0 0 160 160">
+                    <circle cx="80" cy="80" r="74" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="28 14 6 14" stroke-linecap="round" />
+                </svg>
+                <!-- Glowing Core Circle with Rotating WireGuard/AmneziaWG Emblem -->
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-[#0f1c33] to-[#081020] border border-cyan-400/50 flex items-center justify-center logo-core-glow">
+                    <svg class="w-14 h-14 sm:w-16 sm:h-16 logo-spin text-cyber-cyan drop-shadow-[0_0_10px_rgba(0,240,255,0.6)]" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Stylized WireGuard / AmneziaWG Shield-Dragon Abstract Emblem -->
+                        <path d="M32 6L54 15V31C54 44.5 44.6 54.6 32 58C19.4 54.6 10 44.5 10 31V15L32 6Z" stroke="url(#wgGrad)" stroke-width="3" fill="rgba(0, 240, 255, 0.07)"/>
+                        <circle cx="32" cy="30" r="11" stroke="#00f0ff" stroke-width="2.5" stroke-dasharray="8 4"/>
+                        <path d="M32 19L35 28H42L36 33L38 40L32 35.5L26 40L28 33L22 28H29L32 19Z" fill="url(#wgGrad)"/>
+                        <defs>
+                            <linearGradient id="wgGrad" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#00f0ff"/>
+                                <stop offset="1" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-l from-white via-cyan-200 to-purple-300 mb-3">
+                مبدل کانفیگ WireGuard به AmneziaWG
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base max-w-2xl leading-relaxed">
+                لینک <span class="font-mono text-cyber-cyan" dir="ltr">wireguard://</span> خود را وارد کنید تا با حفظ کامل کلیدها و پارامترهای اختصاصی نویز (Jc, Jmin, Jmax, S1, S2, H1) به فرمت استاندارد <span class="font-mono text-emerald-400">.conf</span> قابل استفاده در AmneziaWG تبدیل شود.
+            </p>
+        </section>
+
+        <!-- Converter Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <!-- Input Card -->
+            <section class="cyber-card rounded-2xl p-5 sm:p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <label for="wgInput" class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyber-cyan"></span>
+                        ورودی کانفیگ WireGuard
+                    </label>
+                    <span class="text-xs font-mono text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-md border border-slate-700" dir="ltr">wireguard://</span>
+                </div>
+
+                <textarea id="wgInput" dir="ltr" spellcheck="false" rows="8"
+                    placeholder="wireguard://..."
+                    class="w-full flex-grow bg-[#050811] border border-cyber-border focus:border-cyber-cyan focus:ring-1 focus:ring-cyber-cyan rounded-xl p-4 font-mono text-xs sm:text-sm text-cyan-100 placeholder-slate-600 outline-none transition-all resize-y leading-relaxed">wireguard://OFoRLS7v1pnGw1I7MkQ17gciDbM35xGP96h%2BlduflX8%3D@162.159.192.218:8319?wnoise=quic&presharedkey=&address=172.16.0.2%2F32&reserved=150%2C167%2C116&keepalive=5&wpayloadsize=5-10&publickey=bmXOC%2BF1FxEMF9dyiK2H5%2F1SUtzH0JuVo51h2wPfgyo%3D&wnoisedelay=1-2&wnoisecount=15&mtu=1280#W+%DB%B2%DB%B0%DB%B2%DB%B6-%DB%B1%DB%B2-%DB%B1%DB%B6+%DB%B1%DB%B6%3A%DB%B1%DB%B7</textarea>
+
+                <!-- Optional DNS & H2 Customization -->
+                <div class="grid grid-cols-2 gap-3 mt-4">
+                    <div>
+                        <label for="dnsInput" class="block text-xs text-slate-400 mb-1.5">مقدار DNS (اختیاری)</label>
+                        <input id="dnsInput" type="text" dir="ltr" value="1.1.1.1"
+                            class="w-full bg-[#050811] border border-cyber-border focus:border-cyber-cyan rounded-lg px-3 py-2 font-mono text-xs text-slate-200 outline-none transition-colors">
+                    </div>
+                    <div>
+                        <label for="h2Input" class="block text-xs text-slate-400 mb-1.5">مقدار H2 (پیش‌فرض 0)</label>
+                        <input id="h2Input" type="number" dir="ltr" value="0"
+                            class="w-full bg-[#050811] border border-cyber-border focus:border-cyber-cyan rounded-lg px-3 py-2 font-mono text-xs text-slate-200 outline-none transition-colors">
+                    </div>
+                </div>
+
+                <!-- Input Actions -->
+                <div class="flex flex-wrap items-center gap-3 mt-5">
+                    <button id="convertBtn" type="button"
+                        class="flex-1 min-w-[140px] flex items-center justify-center gap-2 bg-gradient-to-l from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm py-3 px-4 rounded-xl transition-all active:scale-95 shadow-[0_0_20px_rgba(0,240,255,0.25)]">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        تبدیل کانفیگ
+                    </button>
+
+                    <button id="clearBtn" type="button"
+                        class="flex items-center justify-center gap-1.5 bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-500/50 font-medium text-sm py-3 px-4 rounded-xl transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        پاک کردن
+                    </button>
+                </div>
+
+                <!-- Error Message Container -->
+                <div id="errorBox" class="hidden mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/40 text-rose-300 text-xs leading-relaxed"></div>
+            </section>
+
+            <!-- Output Card -->
+            <section class="cyber-card rounded-2xl p-5 sm:p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <label for="awgOutput" class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        خروجی AmneziaWG
+                    </label>
+                    <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/30" dir="ltr">INI / .conf</span>
+                </div>
+
+                <textarea id="awgOutput" dir="ltr" readonly spellcheck="false" rows="12"
+                    class="w-full flex-grow bg-[#050811] border border-cyber-border rounded-xl p-4 font-mono text-xs sm:text-sm text-emerald-300 outline-none resize-y leading-relaxed select-all"></textarea>
+
+                <!-- Output Actions -->
+                <div class="flex flex-wrap items-center gap-3 mt-5">
+                    <button id="copyBtn" type="button"
+                        class="flex-1 min-w-[130px] flex items-center justify-center gap-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-bold text-sm py-3 px-4 rounded-xl transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        کپی کانفیگ
+                    </button>
+
+                    <button id="downloadBtn" type="button"
+                        class="flex-1 min-w-[150px] flex items-center justify-center gap-2 bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 font-bold text-sm py-3 px-4 rounded-xl transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        دانلود فایل .conf
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Info Banner -->
+        <section class="mt-8 cyber-card rounded-2xl p-4 sm:p-5 border-r-4 border-r-cyber-cyan">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-bold text-slate-100 mb-1">حفظ کامل پارامترهای اختصاصی نویز</h2>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        تمامی پردازش‌ها به صورت کاملاً آفلاین در مرورگر شما انجام می‌شود و هیچ کلید یا کانفیگی به هیچ سروری ارسال نمی‌گردد.
+                    </p>
+                </div>
+                <span class="shrink-0 text-xs font-mono text-cyan-300 bg-cyan-500/10 border border-cyan-500/30 px-3 py-1.5 rounded-lg text-center">
+                    100% Client-Side
+                </span>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer with Telegram Channel Branding -->
+    <footer class="w-full border-t border-cyber-border/80 bg-[#070b14]/90 py-6 mt-8">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs sm:text-sm text-slate-400">
+                طراحی شده برای کاربران وایرگارد و امنزیا — ارائه شده توسط کانال:
+            </p>
+            <a href="https://t.me/vpnclientpro3" target="_blank" rel="noopener noreferrer"
+               class="flex items-center gap-2 px-5 py-2 rounded-full bg-slate-900 border border-cyber-border hover:border-cyber-cyan text-cyber-cyan hover:text-white transition-all duration-300 shadow-lg">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+                </svg>
+                <span class="font-mono font-bold text-sm" dir="ltr">@vpnclientpro3</span>
+            </a>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none z-50 flex items-center gap-2 bg-slate-900/95 border border-emerald-400/60 text-emerald-300 px-5 py-3 rounded-xl shadow-[0_0_25px_rgba(16,185,129,0.25)] text-sm font-medium">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span id="toastText">عملیات با موفقیت انجام شد</span>
+    </div>
+
+    <script>
+        const wgInput = document.getElementById('wgInput');
+        const awgOutput = document.getElementById('awgOutput');
+        const dnsInput = document.getElementById('dnsInput');
+        const h2Input = document.getElementById('h2Input');
+        const convertBtn = document.getElementById('convertBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const errorBox = document.getElementById('errorBox');
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+
+        let toastTimer = null;
+
+        /**
+         * Show a non-blocking toast notification
+         */
+        function showToast(message) {
+            toastText.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        /**
+         * Display or hide an inline error message
+         */
+        function setError(message) {
+            if (!message) {
+                errorBox.classList.add('hidden');
+                errorBox.textContent = '';
+            } else {
+                errorBox.textContent = message;
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Safely decode URI component
+         */
+        function safeDecode(value) {
+            try {
+                return decodeURIComponent(value || '');
+            } catch {
+                return value || '';
+            }
+        }
+
+        /**
+         * Convert a wireguard:// URI to AmneziaWG INI format
+         */
+        function convertConfig() {
+            const raw = wgInput.value.trim();
+            setError('');
+
+            if (!raw) {
+                awgOutput.value = '';
+                setError('لطفاً ابتدا لینک wireguard:// خود را وارد کنید.');
+                return;
+            }
+
+            if (!raw.toLowerCase().startsWith('wireguard://')) {
+                awgOutput.value = '';
+                setError('فرمت ورودی نامعتبر است. لینک باید با wireguard:// شروع شود.');
+                return;
+            }
+
+            try {
+                // Remove fragment (#...) and scheme
+                const withoutScheme = raw.slice('wireguard://'.length);
+                const [beforeHash] = withoutScheme.split('#');
+                const [authority, queryString = ''] = beforeHash.split('?');
+
+                // Extract PrivateKey (before @) and Endpoint (after @)
+                const atIndex = authority.lastIndexOf('@');
+                if (atIndex === -1) {
+                    throw new Error('ساختار لینک ناقص است (کلید خصوصی یا آدرس سرور یافت نشد).');
+                }
+
+                const privateKey = safeDecode(authority.slice(0, atIndex));
+                const endpoint = authority.slice(atIndex + 1);
+
+                // Parse query parameters
+                const params = new URLSearchParams(queryString);
+                const address = safeDecode(params.get('address') || '172.16.0.2/32');
+                const mtu = params.get('mtu') || '1280';
+                const jc = params.get('wnoisecount') || '';
+                const wpayloadsize = params.get('wpayloadsize') || '';
+                const reserved = safeDecode(params.get('reserved') || '');
+                const publicKey = safeDecode(params.get('publickey') || '');
+                const presharedKey = safeDecode(params.get('presharedkey') || '');
+                const keepalive = params.get('keepalive') || '';
+
+                const dns = dnsInput.value.trim() || '1.1.1.1';
+                const h2 = h2Input.value.trim() !== '' ? h2Input.value.trim() : '0';
+
+                // Split wpayloadsize into Jmin and Jmax
+                let jmin = '', jmax = '';
+                if (wpayloadsize.includes('-')) {
+                    const parts = wpayloadsize.split('-');
+                    jmin = parts[0].trim();
+                    jmax = parts[1].trim();
+                }
+
+                // Split reserved into S1, S2, H1
+                let s1 = '', s2 = '', h1 = '';
+                if (reserved) {
+                    const resParts = reserved.split(',').map(s => s.trim());
+                    s1 = resParts[0] ?? '';
+                    s2 = resParts[1] ?? '';
+                    h1 = resParts[2] ?? '';
+                }
+
+                // Build [Interface] section
+                const interfaceLines = [
+                    '[Interface]',
+                    `PrivateKey = ${privateKey}`,
+                    `Address = ${address}`,
+                    `DNS = ${dns}`,
+                    `MTU = ${mtu}`
+                ];
+
+                if (jc !== '') interfaceLines.push(`Jc = ${jc}`);
+                if (jmin !== '') interfaceLines.push(`Jmin = ${jmin}`);
+                if (jmax !== '') interfaceLines.push(`Jmax = ${jmax}`);
+                if (s1 !== '') interfaceLines.push(`S1 = ${s1}`);
+                if (s2 !== '') interfaceLines.push(`S2 = ${s2}`);
+                if (h1 !== '') interfaceLines.push(`H1 = ${h1}`);
+                interfaceLines.push(`H2 = ${h2}`);
+
+                // Build [Peer] section
+                const peerLines = [
+                    '',
+                    '[Peer]',
+                    `PublicKey = ${publicKey}`
+                ];
+
+                if (presharedKey) {
+                    peerLines.push(`PresharedKey = ${presharedKey}`);
+                }
+
+                peerLines.push(`Endpoint = ${endpoint}`);
+
+                if (keepalive !== '') {
+                    peerLines.push(`PersistentKeepalive = ${keepalive}`);
+                }
+
+                awgOutput.value = [...interfaceLines, ...peerLines].join('\n');
+            } catch (err) {
+                awgOutput.value = '';
+                setError(`خطا در تبدیل کانفیگ: ${err.message}`);
+            }
+        }
+
+        /**
+         * Copy output config to clipboard using iframe-safe fallback
+         */
+        function copyConfig() {
+            const text = awgOutput.value.trim();
+            if (!text) {
+                setError('هیچ خروجی برای کپی کردن وجود ندارد.');
+                return;
+            }
+
+            try {
+                awgOutput.select();
+                awgOutput.setSelectionRange(0, 99999);
+                const ok = document.execCommand('copy');
+                window.getSelection()?.removeAllRanges();
+                if (ok) {
+                    showToast('کانفیگ AmneziaWG با موفقیت کپی شد!');
+                } else {
+                    throw new Error('Copy failed');
+                }
+            } catch {
+                navigator.clipboard?.writeText(text)
+                    .then(() => showToast('کانفیگ AmneziaWG با موفقیت کپی شد!'))
+                    .catch(() => setError('امکان کپی خودکار وجود ندارد؛ لطفاً متن را دستی کپی کنید.'));
+            }
+        }
+
+        /**
+         * Download the converted configuration as a .conf file
+         */
+        function downloadConfig() {
+            const text = awgOutput.value.trim();
+            if (!text) {
+                setError('هیچ خروجی برای دانلود وجود ندارد.');
+                return;
+            }
+
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'amneziawg-vpnclientpro3.conf';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('فایل amneziawg-vpnclientpro3.conf دانلود شد!');
+        }
+
+        // Event Listeners
+        convertBtn.addEventListener('click', () => {
+            convertConfig();
+            if (awgOutput.value.trim()) {
+                showToast('تبدیل کانفیگ با موفقیت انجام شد.');
+            }
+        });
+
+        copyBtn.addEventListener('click', copyConfig);
+        downloadBtn.addEventListener('click', downloadConfig);
+
+        clearBtn.addEventListener('click', () => {
+            wgInput.value = '';
+            awgOutput.value = '';
+            setError('');
+            wgInput.focus();
+            showToast('فیلدها پاک شدند.');
+        });
+
+        // Auto-convert on DNS or H2 change
+        dnsInput.addEventListener('input', () => {
+            if (wgInput.value.trim()) convertConfig();
+        });
+        h2Input.addEventListener('input', () => {
+            if (wgInput.value.trim()) convertConfig();
+        });
+
+        // Automatically run conversion on page load
+        window.addEventListener('DOMContentLoaded', convertConfig);
+    </script>
+</body>
+</html>
